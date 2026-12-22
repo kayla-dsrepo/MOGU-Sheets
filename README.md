@@ -6,13 +6,13 @@
 </div>
 
 ![MOGU Sheets Preview - Organize PDFs](assets/app%20preview_1.png)
+
 ![MOGU Sheets Preview - Make MOGU Sheet](assets/app%20preview_2.png)
+
 ![MOGU Sheets Preview - Mask Files](assets/app%20preview_3.png)
 -->
 
 ---
-
-## Why MOGU Sheets?
 
 ## Why MOGU Sheets?
 
