@@ -1,7 +1,7 @@
 <div align="center">
   <img src="assets/icon.png" alt="MOGU Sheets Logo" width="96" />
   <h1>MOGU Sheets</h1>
-  <p><strong>MOGU Sheets: Messy offline PDFs, put to good use.</strong></p>
+  <p><strong> Messy offline PDFs, put to good use.</strong></p>
   <p>A local-first, privacy-focused desktop app for sorting, cleaning, and categorizing multi-currency English &amp; Chinese PDF bank statements.</p>
 </div>
 
