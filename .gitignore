@@ -1,0 +1,23 @@
+# Python & virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+
+# Personal overrides & local configs
+config/user_overrides.csv
+
+# Local statement data & cache
+data/inbox/*
+data/raw/*
+data/cache/*
+data/output/*
+data/*.zip
+!data/**/.gitkeep
+
+# Test cache & OS files
+.pytest_cache/
+.DS_Store
+Thumbs.db

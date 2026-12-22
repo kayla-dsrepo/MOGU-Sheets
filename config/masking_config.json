@@ -1,0 +1,31 @@
+{
+  "names_to_hide": [
+    "Bobbie Bolete"
+  ],
+  "keep_headers": [
+    "amount",
+    "balance",
+    "credit",
+    "date",
+    "debit",
+    "description",
+    "merchant",
+    "posting date",
+    "total",
+    "transaction date",
+    "余额",
+    "借方",
+    "交易日期",
+    "摘要",
+    "日期",
+    "贷方",
+    "金额"
+  ],
+  "extra_regex": [],
+  "mask_amount": true,
+  "keep_chars_en": 3,
+  "keep_chars_cn": 2,
+  "head_rows": 6,
+  "tail_rows": 3,
+  "samples_per_account": 2
+}

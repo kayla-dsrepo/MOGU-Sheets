@@ -1,0 +1,5 @@
+nicegui>=2.0.0
+pywebview>=5.0
+pandas>=2.2.0
+docling>=2.0.0
+pypdf>=4.0.0

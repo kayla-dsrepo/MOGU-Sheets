@@ -1,0 +1,16 @@
+[
+  {
+    "id": 2,
+    "pattern": "bus, metro, train, rail",
+    "mode": "Simple",
+    "category": "Transport",
+    "subcategory": "Public Transport"
+  },
+  {
+    "id": 3,
+    "pattern": "payroll|salary|工资|薪水",
+    "mode": "Regex",
+    "category": "Income",
+    "subcategory": "Payroll"
+  }
+]
