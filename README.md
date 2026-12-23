@@ -27,11 +27,10 @@
 `statement_20260101` vs. `20260101-bank-statement` — whose statement is whose? MOGU Sheets sorts statements from different financial institutions into their matching folders for you.
 
 <div align="center">
-  <img src="assets/app%20preview_1_2.png"  width="580" />
-  <p><sub><b>1. Organize PDFs</b></sub></p>
+  <img src="assets/app%20preview_1_2.png"  width="550" />
 
-  <img src="assets/app%20preview_1_3.png" width="580" />
-  <p><sub><b>2. Make MOGU Sheet</b></sub></p>
+
+  <img src="assets/app%20preview_1_3.png" width="600" />
 
 </div>
 
@@ -42,11 +41,10 @@
 If you've ever dutifully copy-pasted transaction rows out of bank PDFs, your perseverance genuinely deserves a medal. Now, you can do a lot less of that heavy lifting — MOGU extracts your transaction tables, unifies their format, and checks the totals so you only need to focus on spotting edge cases!
 
 <div align="center">
-  <img src="assets/app%20preview_2_1.png"  width="580" />
-  <p><sub><b>1. Organize PDFs</b></sub></p>
+  <img src="assets/app%20preview_2_1.png"  width="550" />
 
-  <img src="assets/app%20preview_2_4.png" width="580" />
-  <p><sub><b>2. Make MOGU Sheet</b></sub></p>
+
+  <img src="assets/app%20preview_2_4.png" width="550" />
 
 </div>
 
@@ -56,8 +54,10 @@ If you've ever dutifully copy-pasted transaction rows out of bank PDFs, your per
 ### Universal CSVs for the Final Mile
 Already have a favorite financial analysis tool that loves CSVs? MOGU handles the final mile before import! Download clean, standardized CSV spreadsheets ready to open directly in Excel, Google Sheets, or Notion.
 
+<div align="center">
+  <img src="assets/app%20preview_2_3.png"  width="750" />
 
-![MOGU Sheets Preview - Make MOGU Sheet](assets/app%20preview_2_3.png)
+</div>
 
 
 
@@ -65,6 +65,11 @@ Already have a favorite financial analysis tool that loves CSVs? MOGU handles th
 ### Multi-Currency & English/Chinese Statements
 Traveled abroad or juggling accounts in more than one currency? MOGU supports multiple currencies — working best with **USD**, **CNY**, and **EUR** — and handles both English and Chinese statements.
 
+<div align="center">
+  <img src="assets/app%20preview_1_1.png"  width="600" />
+
+
+</div>
 
 
 
@@ -96,9 +101,9 @@ flowchart LR
     H -.-> E
 ```
 
-1. **1. Organize PDFs**: Drop multiple PDF statements into the inbox. MOGU peeks only at the filename and **page 1** locally to route files into `<Institution>_<Currency>_<AccountType>/`. Unmatched files go to `Other/`, where you can add keywords and re-sort in one click.
-2. **2. Make MOGU Sheet**: Extracts statement tables in batches and caches them locally (already-cached PDFs are skipped in seconds on future runs). Standardizes sign conventions, reconciles totals against opening/closing balances (**Do the Numbers Add Up?**), lets you test Simple/Regex rules live, drag-reorder columns, and export your CSV.
-3. **3. Mask Files**: Uses local **Semantic Masking** to automatically strip personal transfers, known names, card/account numbers, order IDs, addresses, and amounts (`[AMOUNT]`), producing a short deduplicated merchant list for a quick 5-second glance before copying. Paste the AI-returned JSON array back to update Page 2 rules automatically.
+**1. Organize PDFs**: Drop multiple PDF statements into the inbox. MOGU peeks only at the filename and **page 1** locally to route files into `<Institution>_<Currency>_<AccountType>/`. Unmatched files go to `Other/`, where you can add keywords and re-sort in one click.
+**2. Make MOGU Sheet**: Extracts statement tables in batches and caches them locally (already-cached PDFs are skipped in seconds on future runs). Standardizes sign conventions, reconciles totals against opening/closing balances (**Do the Numbers Add Up?**), lets you test Simple/Regex rules live, drag-reorder columns, and export your CSV.
+ **3. Mask Files**: Uses local **Semantic Masking** to automatically strip personal transfers, known names, card/account numbers, order IDs, addresses, and amounts (`[AMOUNT]`), producing a short deduplicated merchant list for a quick 5-second glance before copying. Paste the AI-returned JSON array back to update Page 2 rules automatically.
 
 
 
