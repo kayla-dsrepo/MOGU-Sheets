@@ -29,7 +29,7 @@
 <div align="center">
   <img src="assets/app%20preview_1_2.png"  width="550" />
   <br /><br />
-  <img src="assets/app%20preview_1_3.png" width="600" />
+  <img src="assets/app%20preview_1_3.png" width="650" />
 </div>
 
 
@@ -39,7 +39,7 @@
 If you've ever dutifully copy-pasted transaction rows out of bank PDFs, your perseverance genuinely deserves a medal. Now, you can do a lot less of that heavy lifting — MOGU extracts your transaction tables, unifies their format, and checks the totals so you only need to focus on spotting edge cases!
 
 <div align="center">
-  <img src="assets/app%20preview_2_1.png"  width="550" />
+  <img src="assets/app%20preview_2_1.png"  width="500" />
   <br /><br />
   <img src="assets/app%20preview_2_4.png" width="550" />
 </div>
