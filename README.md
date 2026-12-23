@@ -5,12 +5,29 @@
   <p>A local-first, privacy-focused desktop app for sorting, cleaning, and categorizing multi-currency English &amp; Chinese PDF bank statements.</p>
 </div>
 
-![MOGU Sheets Preview - Organize PDFs](assets/app%20preview_1.png)
+![MOGU Sheets Preview - Organize PDFs](assets/app%20preview_1_1.png)
 
-![MOGU Sheets Preview - Make MOGU Sheet](assets/app%20preview_2.png)
+
+![MOGU Sheets Preview - Organize PDFs](assets/app%20preview_1_2.png)
+
+
+![MOGU Sheets Preview - Organize PDFs](assets/app%20preview_1_3.png)
+
+
+![MOGU Sheets Preview - Make MOGU Sheet](assets/app%20preview_2_1.png)
+
+
+![MOGU Sheets Preview - Make MOGU Sheet](assets/app%20preview_2_2.png)
+
+
+![MOGU Sheets Preview - Make MOGU Sheet](assets/app%20preview_2_3.png)
+
+
+![MOGU Sheets Preview - Make MOGU Sheet](assets/app%20preview_2_4.png)
+
 
 ![MOGU Sheets Preview - Mask Files](assets/app%20preview_3.png)
--->
+
 
 ---
 

@@ -1,16 +1,44 @@
 [
   {
-    "id": 2,
-    "pattern": "bus, metro, train, rail",
+    "id": 1,
+    "pattern": "groceries, market",
     "mode": "Simple",
-    "category": "Transport",
-    "subcategory": "Public Transport"
+    "category": "Food",
+    "subcategory": "Groceries"
+  },
+  {
+    "id": 2,
+    "pattern": "delivery|fried|noodle",
+    "mode": "Regex",
+    "category": "Food",
+    "subcategory": "Takeouts"
   },
   {
     "id": 3,
-    "pattern": "payroll|salary|工资|薪水",
-    "mode": "Regex",
-    "category": "Income",
-    "subcategory": "Payroll"
+    "pattern": "rent, internet",
+    "mode": "Simple",
+    "category": "Rent & Utilities",
+    "subcategory": "Rent & Utilities"
+  },
+  {
+    "id": 4,
+    "pattern": "cashback",
+    "mode": "Simple",
+    "category": "Credit Card",
+    "subcategory": "Rewards"
+  },
+  {
+    "id": 5,
+    "pattern": "salon, hair",
+    "mode": "Simple",
+    "category": "Personal Care",
+    "subcategory": "Haircut"
+  },
+  {
+    "id": 6,
+    "pattern": "transfer",
+    "mode": "Simple",
+    "category": "Transfer",
+    "subcategory": "Transfer"
   }
 ]
