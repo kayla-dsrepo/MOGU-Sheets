@@ -39,9 +39,9 @@
 If you've ever dutifully copy-pasted transaction rows out of bank PDFs, your perseverance genuinely deserves a medal. Now, you can do a lot less of that heavy lifting — MOGU extracts your transaction tables, unifies their format, and checks the totals so you only need to focus on spotting edge cases!
 
 <div align="center">
-  <img src="assets/0app preview_run extraction.png"  width="500" />
+  <img src="assets/app preview_run extraction.png"  width="500" />
   <br /><br />
-  <img src="assets/app preview_check table.png" width="550" />
+  <img src="assets/app preview_check table.png" width="650" />
 </div>
 
 
@@ -73,8 +73,20 @@ That said — if you *really* want an AI to help draft your category tagging rul
 
 
 <div align="center">
-  <img src="assets/app preview_mask files.png"  width="600" />
+  <img src="assets/app preview_mask files.png"  width="650" />
 </div>
+
+
+### Don't have a bank statement handy?
+Try out the full workflow right away with the sample PDF in `test/fixtures/`!
+
+<div align="center">
+  <br /><br />
+  <img src="assets/sample_pdf_1.png"  width="650" />
+  <br /><br />
+  <img src="assets/sample_pdf_2.png"  width="650" />
+</div>
+
 
 
 
