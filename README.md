@@ -27,9 +27,9 @@
 `statement_20260101` vs. `20260101-bank-statement` — whose statement is whose? MOGU Sheets sorts statements from different financial institutions into their matching folders for you.
 
 <div align="center">
-  <img src="assets/app preview_folder import.png"  width="550" />
+  <img src="assets/app preview_folder import.png"  width="500" />
   <br /><br />
-  <img src="assets/app preview_sorter folder.png" width="650" />
+  <img src="assets/app preview_sorter folder.png" width="800" />
 </div>
 
 
@@ -41,7 +41,7 @@ If you've ever dutifully copy-pasted transaction rows out of bank PDFs, your per
 <div align="center">
   <img src="assets/app preview_run extraction.png"  width="500" />
   <br /><br />
-  <img src="assets/app preview_check table.png" width="650" />
+  <img src="assets/app preview_check table.png" width="800" />
 </div>
 
 
