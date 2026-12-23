@@ -43,15 +43,13 @@ def _release_memory() -> None:
 
 def build_docling_converter(enable_ocr: bool = False) -> DocumentConverter:
     """Create a Docling DocumentConverter configured for statement table extraction."""
-    os.environ.setdefault("OMP_NUM_THREADS", "2")
-    os.environ.setdefault("MKL_NUM_THREADS", "2")
-
     logging.getLogger("docling").setLevel(logging.ERROR)
     logging.getLogger("docling_ibm_models").setLevel(logging.ERROR)
 
     if torch is not None:
         try:
-            torch.set_num_threads(2)
+            if torch.get_num_threads() > 8:
+                torch.set_num_threads(8)
         except Exception:
             pass
 
@@ -255,9 +253,6 @@ def load_cached_tables(
 
 
 if __name__ == "__main__":
-    os.environ.setdefault("OMP_NUM_THREADS", "2")
-    os.environ.setdefault("MKL_NUM_THREADS", "2")
-
     parser = argparse.ArgumentParser(description="Extract statement PDFs into JSON cache.")
     parser.add_argument("--raw-dir")
     parser.add_argument("--batch-file")

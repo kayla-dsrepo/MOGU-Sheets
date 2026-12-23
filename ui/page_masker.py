@@ -123,11 +123,6 @@ def build_masker_page(
     ensure_project_dirs()
     cfg = load_masking_config(MASKING_CONFIG_FILE)
 
-    ui.label("3. Mask Files").classes("text-2xl font-bold text-purple-950")
-    ui.label(
-        "Use local Semantic Masking to hide personal details, let any AI draft JSON category rules, "
-        "and import them straight back into Make MOGU Sheet."
-    ).classes("text-sm text-purple-900/75 mb-4")
 
     with ui.element("div").classes("w-full grid grid-cols-1 lg:grid-cols-12 gap-5 items-start"):
         # --- LEFT COLUMN: Friendly Guide + Masking Prefs ---

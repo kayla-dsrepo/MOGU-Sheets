@@ -319,31 +319,24 @@ def build_rules_page(
     column_order = _ordered_columns(list(ledger_df.columns))
     dragged_col: dict[str, str | None] = {"name": None}
 
-    ui.label("2. Make MOGU Sheet").classes("text-2xl font-bold text-purple-950")
-    ui.label(
-        "Extract and clean statements from data/raw/, customize category tags, reorder columns, "
-        "and export your unified CSV."
-    ).classes("text-sm text-purple-900/75 mb-4")
 
     with ui.element("div").classes("w-full grid grid-cols-1 lg:grid-cols-12 gap-5 items-start"):
         # --- LEFT COLUMN: Wash & Run Controls + Category Rules + Live Tester ---
         with ui.column().classes("lg:col-span-4 w-full min-w-0 gap-4"):
+            with ui.expansion(
+                "How Make MOGU Sheet Works",
+                value=True,
+                icon="help_outline",
+            ).classes("w-full bg-purple-50/90 border border-purple-200/80 rounded-2xl shadow-xs"):
+                ui.markdown(
+                    "1. Click **Start Tidying** to extract, clean, and tag sorted PDFs  — expect roughly **10–40 seconds per PDF** on the first run depending on file size and layout (already-cached PDFs skip in seconds).\n"
+                    "2. **Good-Fit (but not always 100%) Statements: **Amex**, **Capital One**, **Chase**, **Revolut**, **Wise**, and **支付宝/Alipay**; works best on general tables that have clear `Date`, `Description`, and `Amount` columns.\n"
+                    "3. **Quick Check:** Always glance at **Do the Numbers Add Up?** on the right after tidying to spot any missing or extra rows."
+                ).classes("text-xs text-purple-950 leading-relaxed")
+
             with ui.card().classes("w-full rounded-2xl bg-white/90 border border-purple-100 shadow-sm"):
-                with ui.expansion(
-                    "How Cached PDFs & Cache Clearing Work",
-                    value=False,
-                    icon="help_outline",
-                ).classes("w-full mb-2 bg-purple-50/80 border border-purple-100 rounded-xl"):
-                    ui.markdown(
-                        "- **What are cached PDFs?** The first time MOGU reads a PDF, it saves the extracted tables locally in `data/cache/`. Future runs reuse those saved tables so **Start Tidying** finishes in seconds.\n"
-                        "- **When to check *Re-extract cached PDFs*:** Check it if you replaced a PDF with the same filename, turned on **Enable OCR** for scanned pages, or want to re-read every PDF from `data/raw/`.\n"
-                        "- **When to click *Clear Cache*:** Use it to delete old saved table files when you want to free disk space or start with a completely clean extraction state (your original PDFs in `data/raw/` stay untouched)."
-                    ).classes("text-xs text-purple-950")
 
                 ui.label("Wash, Slice & Tag").classes("text-base font-semibold text-purple-950")
-                ui.label(
-                    "Reads sorted PDFs from data/raw/, caches extracted tables locally, and tags every row."
-                ).classes("text-xs text-purple-900/75 mb-1")
 
                 with ui.column().classes("gap-1"):
                     enable_ocr_cb = ui.checkbox(
@@ -412,16 +405,15 @@ def build_rules_page(
                         .classes("rounded-lg hidden")
                     )                        
                 with ui.expansion(
-                    "Supported & Best-Fit Statements",
-                    value=True,
-                ).classes(
-                    "w-full mt-3 bg-purple-50/70 border border-purple-100 rounded-xl text-xs font-semibold text-purple-950"
-                ):
+                    "How Cached PDFs & Cache Clearing Work",
+                    value=False,
+                    icon="help_outline",
+                ).classes("w-full mt-3 bg-purple-50/80 border border-purple-100 rounded-xl"):
                     ui.markdown(
-                        "- Good fit, not always 100%: **Amex**, **Capital One**, **Chase**, **Revolut**, **Wise**, and **支付宝/Alipay**. Bank PDF layouts can still vary across card types or statement years.\n"
-                        "- General fit: Works best when the transaction table fits on one page without splitting across pages and has clear `Date`, `Description`, and  `Amount` columns.\n"
-                        "- Quick Check: Always glance at **Do the Numbers Add Up?** on the right after tidying to spot any missing or extra rows."
-                    ).classes("text-xs font-normal text-purple-950 leading-relaxed")
+                        "- **What are cached PDFs?** The first time MOGU reads a PDF, it saves the extracted tables locally in `data/cache/`. Future runs reuse those saved tables so **Start Tidying** finishes in seconds.\n"
+                        "- **When to check *Re-extract cached PDFs*:** Check it if you replaced a PDF with the same filename, turned on **Enable OCR** for scanned pages, or want to re-read every PDF from `data/raw/`.\n"
+                        "- **When to click *Clear Cache*:** Use it to delete old saved table files when you want to free disk space or start with a completely clean extraction state (your original PDFs in `data/raw/` stay untouched)."
+                    ).classes("text-xs text-purple-950")
 
             # Category Rules Editor
             with ui.card().classes("w-full rounded-2xl bg-white/90 border border-purple-100 shadow-sm"):

@@ -61,16 +61,10 @@ def build_organize_page(
     routing_rules = load_routing_rules()
     selected_paths: set[str] = set()
 
-    ui.label("1. Organize PDFs").classes("text-2xl font-bold text-purple-950")
-    ui.label(
-        "Drop PDF statements locally, let MOGU peek at page 1 to sort them into account folders, "
-        "and adjust folder rules if any mystery file lands in Other/."
-    ).classes("text-sm text-purple-900/75 mb-4")
-
     with ui.element("div").classes("w-full grid grid-cols-1 lg:grid-cols-12 gap-5 items-start"):
         # --- LEFT COLUMN: Guide, Upload, Run, and Routing Rules Table ---
         with ui.column().classes("lg:col-span-5 w-full min-w-0 gap-4"):
-            with ui.expansion("How Folder Sorting Works", value=False, icon="help_outline").classes(
+            with ui.expansion("How Folder Sorting Works", value=True, icon="help_outline").classes(
                 "w-full bg-purple-50/90 border border-purple-200/80 rounded-2xl shadow-xs"
             ):
                 ui.markdown(
@@ -320,9 +314,9 @@ def build_organize_page(
                             .classes("rounded-lg")
                         )
                         delete_sel_btn = (
-                        ui.button("Delete Selected (0)", icon="delete", color="negative")
-                        .props("outline dense")
-                        .classes("rounded-lg")
+                            ui.button("Delete Selected (0)", icon="delete_sweep", color="negative")
+                            .props("outline dense")
+                            .classes("rounded-lg")
                         )
                         clear_all_btn = (
                             ui.button("Clear All", icon="delete_sweep", color="negative")
