@@ -81,7 +81,6 @@ That said — if you *really* want an AI to help draft your category tagging rul
 Try out the full workflow right away with the sample PDF in `test/fixtures/`!
 
 <div align="center">
-  <br /><br />
   <img src="assets/sample_pdf_1.png"  width="550" />
   <br /><br />
   <img src="assets/sample_pdf_2.png"  width="550" />
