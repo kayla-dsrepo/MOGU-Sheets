@@ -28,11 +28,8 @@
 
 <div align="center">
   <img src="assets/app%20preview_1_2.png"  width="550" />
-
-</div>
-
+  <br /><br />
   <img src="assets/app%20preview_1_3.png" width="600" />
-
 </div>
 
 
@@ -43,11 +40,8 @@ If you've ever dutifully copy-pasted transaction rows out of bank PDFs, your per
 
 <div align="center">
   <img src="assets/app%20preview_2_1.png"  width="550" />
-
-</div>
-
+  <br /><br />
   <img src="assets/app%20preview_2_4.png" width="550" />
-
 </div>
 
 
@@ -58,7 +52,6 @@ Already have a favorite financial analysis tool that loves CSVs? MOGU handles th
 
 <div align="center">
   <img src="assets/app%20preview_2_3.png"  width="800" />
-
 </div>
 
 
@@ -69,8 +62,6 @@ Traveled abroad or juggling accounts in more than one currency? MOGU supports mu
 
 <div align="center">
   <img src="assets/app%20preview_1_1.png"  width="600" />
-
-
 </div>
 
 
