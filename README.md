@@ -27,9 +27,9 @@
 `statement_20260101` vs. `20260101-bank-statement` — whose statement is whose? MOGU Sheets sorts statements from different financial institutions into their matching folders for you.
 
 <div align="center">
-  <img src="assets/app%20app preview_folder import.png"  width="550" />
+  <img src="assets/app preview_folder import.png"  width="550" />
   <br /><br />
-  <img src="assets/app%20app preview_sorter folder.png" width="650" />
+  <img src="assets/app preview_sorter folder.png" width="650" />
 </div>
 
 
@@ -39,9 +39,9 @@
 If you've ever dutifully copy-pasted transaction rows out of bank PDFs, your perseverance genuinely deserves a medal. Now, you can do a lot less of that heavy lifting — MOGU extracts your transaction tables, unifies their format, and checks the totals so you only need to focus on spotting edge cases!
 
 <div align="center">
-  <img src="assets/app%20app preview_run extraction.png"  width="500" />
+  <img src="assets/0app preview_run extraction.png"  width="500" />
   <br /><br />
-  <img src="assets/app%20app preview_check table.png" width="550" />
+  <img src="assets/app preview_check table.png" width="550" />
 </div>
 
 
@@ -51,7 +51,7 @@ If you've ever dutifully copy-pasted transaction rows out of bank PDFs, your per
 Already have a favorite financial analysis tool that loves CSVs? MOGU handles the final mile before import! Download clean, standardized CSV spreadsheets ready to open directly in Excel, Google Sheets, or Notion.
 
 <div align="center">
-  <img src="assets/app%20app preview_table export.png"  width="800" />
+  <img src="assets/app preview_table export.png"  width="800" />
 </div>
 
 
@@ -61,7 +61,7 @@ Already have a favorite financial analysis tool that loves CSVs? MOGU handles th
 Traveled abroad or juggling accounts in more than one currency? MOGU supports multiple currencies — working best with **USD**, **CNY**, and **EUR** — and handles both English and Chinese statements.
 
 <div align="center">
-  <img src="assets/app%20app preview_folder rules.png"  width="600" />
+  <img src="assets/app preview_folder rules.png"  width="600" />
 </div>
 
 
@@ -73,7 +73,7 @@ That said — if you *really* want an AI to help draft your category tagging rul
 
 
 <div align="center">
-  <img src="assets/app%20app preview_mask files.png"  width="600" />
+  <img src="assets/app preview_mask files.png"  width="600" />
 </div>
 
 
