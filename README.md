@@ -29,6 +29,7 @@
 <div align="center">
   <img src="assets/app%20preview_1_2.png"  width="550" />
 
+</div>
 
   <img src="assets/app%20preview_1_3.png" width="600" />
 
@@ -43,6 +44,7 @@ If you've ever dutifully copy-pasted transaction rows out of bank PDFs, your per
 <div align="center">
   <img src="assets/app%20preview_2_1.png"  width="550" />
 
+</div>
 
   <img src="assets/app%20preview_2_4.png" width="550" />
 
@@ -55,7 +57,7 @@ If you've ever dutifully copy-pasted transaction rows out of bank PDFs, your per
 Already have a favorite financial analysis tool that loves CSVs? MOGU handles the final mile before import! Download clean, standardized CSV spreadsheets ready to open directly in Excel, Google Sheets, or Notion.
 
 <div align="center">
-  <img src="assets/app%20preview_2_3.png"  width="750" />
+  <img src="assets/app%20preview_2_3.png"  width="800" />
 
 </div>
 
