@@ -23,11 +23,14 @@
 ### Every Statement in Its Own Drawer
 `statement_20260101` vs. `20260101-bank-statement` — whose statement is whose? MOGU Sheets sorts statements from different financial institutions into their matching folders for you.
 
+<div align="center">
+  <img src="assets/app%20preview_1_2.png" alt="Organize PDFs" width="640" />
+  <p><sub><b>1. Organize PDFs</b></sub></p>
 
-![MOGU Sheets Preview - Organize PDFs](assets/app%20preview_1_2.png)
+  <img src="assets/app%20preview_1_3.png" alt="Organize PDFs" width="640" />
+  <p><sub><b>2. Make MOGU Sheet</b></sub></p>
 
-
-![MOGU Sheets Preview - Organize PDFs](assets/app%20preview_1_3.png)
+</div>
 
 
 ### Automatic Table Extraction & Balance Reconciliation
