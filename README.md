@@ -5,31 +5,6 @@
   <p>A local-first, privacy-focused desktop app for sorting, cleaning, and categorizing multi-currency English &amp; Chinese PDF bank statements.</p>
 </div>
 
-![MOGU Sheets Preview - Organize PDFs](assets/app%20preview_1_1.png)
-
-
-![MOGU Sheets Preview - Organize PDFs](assets/app%20preview_1_2.png)
-
-
-![MOGU Sheets Preview - Organize PDFs](assets/app%20preview_1_3.png)
-
-
-![MOGU Sheets Preview - Make MOGU Sheet](assets/app%20preview_2_1.png)
-
-
-![MOGU Sheets Preview - Make MOGU Sheet](assets/app%20preview_2_2.png)
-
-
-![MOGU Sheets Preview - Make MOGU Sheet](assets/app%20preview_2_3.png)
-
-
-![MOGU Sheets Preview - Make MOGU Sheet](assets/app%20preview_2_4.png)
-
-
-![MOGU Sheets Preview - Mask Files](assets/app%20preview_3.png)
-
-
----
 
 ## Why MOGU Sheets?
 
@@ -48,11 +23,29 @@
 ### Every Statement in Its Own Drawer
 `statement_20260101` vs. `20260101-bank-statement` — whose statement is whose? MOGU Sheets sorts statements from different financial institutions into their matching folders for you.
 
+
+![MOGU Sheets Preview - Organize PDFs](assets/app%20preview_1_2.png)
+
+
+![MOGU Sheets Preview - Organize PDFs](assets/app%20preview_1_3.png)
+
+
 ### Automatic Table Extraction & Balance Reconciliation
 If you've ever dutifully copy-pasted transaction rows out of bank PDFs, your perseverance genuinely deserves a medal. Now, you can do a lot less of that heavy lifting — MOGU extracts your transaction tables, unifies their format, and checks the totals so you only need to focus on spotting edge cases!
 
+
+![MOGU Sheets Preview - Make MOGU Sheet](assets/app%20preview_2_1.png)
+
+
+![MOGU Sheets Preview - Make MOGU Sheet](assets/app%20preview_2_4.png)
+
+
 ### Universal CSVs for the Final Mile
 Already have a favorite financial analysis tool that loves CSVs? MOGU handles the final mile before import! Download clean, standardized CSV spreadsheets ready to open directly in Excel, Google Sheets, or Notion.
+
+
+![MOGU Sheets Preview - Make MOGU Sheet](assets/app%20preview_2_3.png)
+
 
 ### Multi-Currency & English/Chinese Statements
 Traveled abroad or juggling accounts in more than one currency? MOGU supports multiple currencies — working best with **USD**, **CNY**, and **EUR** — and handles both English and Chinese statements.
@@ -61,6 +54,10 @@ Traveled abroad or juggling accounts in more than one currency? MOGU supports mu
 MOGU Sheets runs 100% locally offline without connecting to any AI *(Note: the very first run downloads the open-source local table-parsing model; after that, everything runs completely offline).*
 
 That said — if you *really* want an AI to help draft your category tagging rules, MOGU can mask your statements locally first. You can copy and paste the masked list into any AI you trust, ask it to generate a JSON rule snippet, and import it back into MOGU with one click. Of course, whether you send anything — and what you send — is always 100% your decision!
+
+
+![MOGU Sheets Preview - Mask Files](assets/app%20preview_3.png)
+
 
 ---
 
