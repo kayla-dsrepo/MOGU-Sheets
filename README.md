@@ -89,30 +89,6 @@ Try out the full workflow right away with the sample PDF in `test/fixtures/`!
 
 
 
-## Workflow & Architecture
-
-MOGU Sheets runs its entire pipeline locally on your machine, organized as a **1 → 2 → 3** workflow:
-
-```mermaid
-flowchart LR
-    A[Drop PDF Statements<br/>data/inbox/] -->|Page 1: Organize PDFs<br/>pypdf reads page 1 locally| B[Sort by Account Rules<br/>data/raw/Institution_Currency_Type/]
-    B -->|Page 2: Make MOGU Sheet<br/>Docling batch extraction| C[Local Table Cache<br/>data/cache/*.json]
-    C --> D[Plugin Cleaning + Balance Check<br/>core/cleaner + plugins]
-    D --> E[Simple / Regex Tagging<br/>core/categorizer]
-    E --> F[Preview, Reorder Columns & Export<br/>all_transactions_cleaned.csv]
-
-    E -.->|Optional: Page 3 Mask Files<br/>Local Semantic Masking| G[Deduplicated Masked Merchant List<br/>Quick 5-sec human review]
-    G -.->|You choose what to paste to any AI| H[Import JSON Rules<br/>Auto-synced back to Page 2]
-    H -.-> E
-```
-
-**1. Organize PDFs**: Drop multiple PDF statements into the inbox. MOGU peeks only at the filename and **page 1** locally to route files into `<Institution>_<Currency>_<AccountType>/`. Unmatched files go to `Other/`, where you can add keywords and re-sort in one click.
-**2. Make MOGU Sheet**: Extracts statement tables in batches and caches them locally (already-cached PDFs are skipped in seconds on future runs). Standardizes sign conventions, reconciles totals against opening/closing balances (**Do the Numbers Add Up?**), lets you test Simple/Regex rules live, drag-reorder columns, and export your CSV.
- **3. Mask Files**: Uses local **Semantic Masking** to automatically strip personal transfers, known names, card/account numbers, order IDs, addresses, and amounts (`[AMOUNT]`), producing a short deduplicated merchant list for a quick 5-second glance before copying. Paste the AI-returned JSON array back to update Page 2 rules automatically.
-
-
-
-
 ## Quick Start
 
 ### Requirements
@@ -155,8 +131,31 @@ pytest
 
 ## Supported Statements & Privacy Boundaries
 
-- **Built-in Cleaner Plugins (`plugins/cleaners/`)**: Amex (Credit Card & HYSA), Capital One (Credit Card & HYSA), Chase (Credit Card & Checking), Wise (Multi-currency), Fidelity (Core Fund cash activity), and Alipay (CNY). Also includes `generic_fallback_cleaner` for standard layouts with clear `Date`, `Description`, and `Amount` columns.
+- **Built-in Cleaner Plugins (`plugins/cleaners/`)**: Amex (Credit Card & HYSA), Capital One (Credit Card & HYSA), Chase (Credit Card & Checking), Wise (Multi-currency), and Alipay (CNY). Also includes `generic_fallback_cleaner` for standard layouts with clear `Date`, `Description`, and `Amount` columns.
 - **Privacy Boundaries**: MOGU Sheets has **no cloud backend, no telemetry, and no built-in AI API calls**. All PDFs, cached JSON tables, and exported CSVs stay inside your local `data/` directory. Nothing ever leaves your machine unless you intentionally copy masked text from Page 3 into an external AI service of your choice.
+
+
+
+## Workflow & Architecture
+
+MOGU Sheets runs its entire pipeline locally on your machine, organized as a **1 → 2 → 3** workflow:
+
+```mermaid
+flowchart LR
+    A[Drop PDF Statements<br/>data/inbox/] -->|Page 1: Organize PDFs<br/>pypdf reads page 1 locally| B[Sort by Account Rules<br/>data/raw/Institution_Currency_Type/]
+    B -->|Page 2: Make MOGU Sheet<br/>Docling batch extraction| C[Local Table Cache<br/>data/cache/*.json]
+    C --> D[Plugin Cleaning + Balance Check<br/>core/cleaner + plugins]
+    D --> E[Simple / Regex Tagging<br/>core/categorizer]
+    E --> F[Preview, Reorder Columns & Export<br/>all_transactions_cleaned.csv]
+
+    E -.->|Optional: Page 3 Mask Files<br/>Local Semantic Masking| G[Deduplicated Masked Merchant List<br/>Quick 5-sec human review]
+    G -.->|You choose what to paste to any AI| H[Import JSON Rules<br/>Auto-synced back to Page 2]
+    H -.-> E
+```
+
+**1. Organize PDFs**: Drop multiple PDF statements into the inbox. MOGU peeks only at the filename and **page 1** locally to route files into `<Institution>_<Currency>_<AccountType>/`. Unmatched files go to `Other/`, where you can add keywords and re-sort in one click.
+**2. Make MOGU Sheet**: Extracts statement tables in batches and caches them locally (already-cached PDFs are skipped in seconds on future runs). Standardizes sign conventions, reconciles totals against opening/closing balances (**Do the Numbers Add Up?**), lets you test Simple/Regex rules live, drag-reorder columns, and export your CSV.
+ **3. Mask Files**: Uses local **Semantic Masking** to automatically strip personal transfers, known names, card/account numbers, order IDs, addresses, and amounts (`[AMOUNT]`), producing a short deduplicated merchant list for a quick 5-second glance before copying. Paste the AI-returned JSON array back to update Page 2 rules automatically.
 
 
 
