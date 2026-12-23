@@ -6,6 +6,8 @@
 </div>
 
 
+
+
 ## Why MOGU Sheets?
 
 - Set up category tagging rules on an online budgeting platform, only for them to still miss your favorite ice cream shop?
@@ -16,7 +18,8 @@
 
 **If you nodded along to even a couple of these, give MOGU Sheets a try!**
 
----
+
+
 
 ## Core Features
 
@@ -24,23 +27,30 @@
 `statement_20260101` vs. `20260101-bank-statement` — whose statement is whose? MOGU Sheets sorts statements from different financial institutions into their matching folders for you.
 
 <div align="center">
-  <img src="assets/app%20preview_1_2.png" alt="Organize PDFs" width="640" />
+  <img src="assets/app%20preview_1_2.png"  width="580" />
   <p><sub><b>1. Organize PDFs</b></sub></p>
 
-  <img src="assets/app%20preview_1_3.png" alt="Organize PDFs" width="640" />
+  <img src="assets/app%20preview_1_3.png" width="580" />
   <p><sub><b>2. Make MOGU Sheet</b></sub></p>
 
 </div>
 
 
+
+
 ### Automatic Table Extraction & Balance Reconciliation
 If you've ever dutifully copy-pasted transaction rows out of bank PDFs, your perseverance genuinely deserves a medal. Now, you can do a lot less of that heavy lifting — MOGU extracts your transaction tables, unifies their format, and checks the totals so you only need to focus on spotting edge cases!
 
+<div align="center">
+  <img src="assets/app%20preview_2_1.png"  width="580" />
+  <p><sub><b>1. Organize PDFs</b></sub></p>
 
-![MOGU Sheets Preview - Make MOGU Sheet](assets/app%20preview_2_1.png)
+  <img src="assets/app%20preview_2_4.png" width="580" />
+  <p><sub><b>2. Make MOGU Sheet</b></sub></p>
+
+</div>
 
 
-![MOGU Sheets Preview - Make MOGU Sheet](assets/app%20preview_2_4.png)
 
 
 ### Universal CSVs for the Final Mile
@@ -50,8 +60,13 @@ Already have a favorite financial analysis tool that loves CSVs? MOGU handles th
 ![MOGU Sheets Preview - Make MOGU Sheet](assets/app%20preview_2_3.png)
 
 
+
+
 ### Multi-Currency & English/Chinese Statements
 Traveled abroad or juggling accounts in more than one currency? MOGU supports multiple currencies — working best with **USD**, **CNY**, and **EUR** — and handles both English and Chinese statements.
+
+
+
 
 ### No Forced AI — Just the Choice
 MOGU Sheets runs 100% locally offline without connecting to any AI *(Note: the very first run downloads the open-source local table-parsing model; after that, everything runs completely offline).*
@@ -62,7 +77,7 @@ That said — if you *really* want an AI to help draft your category tagging rul
 ![MOGU Sheets Preview - Mask Files](assets/app%20preview_3.png)
 
 
----
+
 
 ## Workflow & Architecture
 
@@ -85,7 +100,8 @@ flowchart LR
 2. **2. Make MOGU Sheet**: Extracts statement tables in batches and caches them locally (already-cached PDFs are skipped in seconds on future runs). Standardizes sign conventions, reconciles totals against opening/closing balances (**Do the Numbers Add Up?**), lets you test Simple/Regex rules live, drag-reorder columns, and export your CSV.
 3. **3. Mask Files**: Uses local **Semantic Masking** to automatically strip personal transfers, known names, card/account numbers, order IDs, addresses, and amounts (`[AMOUNT]`), producing a short deduplicated merchant list for a quick 5-second glance before copying. Paste the AI-returned JSON array back to update Page 2 rules automatically.
 
----
+
+
 
 ## Quick Start
 
@@ -124,14 +140,16 @@ pytest -m "not slow"
 pytest
 ```
 
----
+
+
 
 ## Supported Statements & Privacy Boundaries
 
 - **Built-in Cleaner Plugins (`plugins/cleaners/`)**: Amex (Credit Card & HYSA), Capital One (Credit Card & HYSA), Chase (Credit Card & Checking), Wise (Multi-currency), Fidelity (Core Fund cash activity), and Alipay (CNY). Also includes `generic_fallback_cleaner` for standard layouts with clear `Date`, `Description`, and `Amount` columns.
 - **Privacy Boundaries**: MOGU Sheets has **no cloud backend, no telemetry, and no built-in AI API calls**. All PDFs, cached JSON tables, and exported CSVs stay inside your local `data/` directory. Nothing ever leaves your machine unless you intentionally copy masked text from Page 3 into an external AI service of your choice.
 
----
+
+
 
 ## License & Artwork Rights
 
@@ -140,7 +158,8 @@ pytest
 - Source code is licensed under a non-commercial open-source license (see `LICENSE` in the repository root).
 - Custom icons and visual artwork under `assets/` were independently created by the author and may not be used commercially or redistributed in derivative commercial products without permission.
 
----
+
+
 
 ## More Details (Click to Expand)
 
