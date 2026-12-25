@@ -18,7 +18,7 @@
 **Wishing a clean PDF-to-CSV step could speed up your workflow? Give MOGU Sheets a try!**
 
 
-'=
+
 
 ## Core Features
 
