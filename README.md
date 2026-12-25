@@ -2,24 +2,23 @@
   <img src="assets/icon.png" alt="MOGU Sheets Logo" width="96" />
   <h1>MOGU Sheets</h1>
   <p><strong> Messy offline PDFs, put to good use.</strong></p>
-  <p>A local-first, privacy-focused desktop app for sorting, cleaning, and categorizing multi-currency English &amp; Chinese PDF bank statements.</p>
+  <p>A free, offline PDF-to-CSV desktop tool—the final mile for your favorite budgeting apps and Excel, supporting multi-currency English &amp; Chinese statements.</p>
 </div>
 
 
 
 
 ## Why MOGU Sheets?
-
-- Set up category tagging rules on an online budgeting platform, only for them to still miss your favorite ice cream shop?
 - Almost fed all your statements to an AI on a stressful night—then stopped because you didn't want it judging your caffeine intake?
-- Started tracking expenses by hand full of motivation, only for everyday life to drain every ounce of it?
-- Tried budgeting app after budgeting app, only to find your go-to bank isn't even on the list?
-- Worried about wasting money on yet another monthly subscription?
+- Tried online transaction aggregators, only to find your neighborhood bank isn't on the list?
+- Used preset categorization rules, only for them to still miss your favorite ice cream shop?
+- Still loyal to the old-fashioned way with a trusty 10-year Excel spreadsheet?
+- Already using Actual Budget, Fava, or similar tools?
 
-**If you nodded along to even a couple of these, give MOGU Sheets a try!**
+**Wishing a clean PDF-to-CSV step could speed up your workflow? Give MOGU Sheets a try!**
 
 
-
+'=
 
 ## Core Features
 
