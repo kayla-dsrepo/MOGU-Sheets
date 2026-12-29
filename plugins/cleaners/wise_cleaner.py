@@ -6,7 +6,14 @@ import re
 
 import pandas as pd
 
-from core.cleaner import MONTH_MAP, STANDARD_COLUMNS, infer_currency_from_account, parse_amount_float
+from core.cleaner import (
+    MONTH_MAP,
+    STANDARD_COLUMNS,
+    infer_currency_from_account,
+    infer_currency_from_tables,
+    parse_amount_float,
+)
+
 from core.settings import RAW_DIR
 
 ACCOUNT_PREFIXES = ("Wise_",)
@@ -65,12 +72,17 @@ def _drop_unnamed_empty_cols(cols: list[str], data: list[list[str]]) -> tuple[li
     return [cols[i] for i in keep], [[r[i] if i < len(r) else "" for i in keep] for r in data]
 
 
-def _infer_currency(account: str, source_file: str) -> str:
+def _infer_currency(account: str, source_file: str, raw_tables: list[dict] | None = None) -> str:
     combined = f"{account}_{source_file}".upper()
     for code in ("EUR", "USD", "GBP", "CAD", "AUD", "JPY", "CNY", "HKD"):
         if re.search(rf"(?<![A-Z]){code}(?![A-Z])", combined):
             return code
-    return infer_currency_from_account(account, default="EUR")
+    acc_cur = infer_currency_from_account(account, default="")
+    if acc_cur:
+        return acc_cur
+    if raw_tables:
+        return infer_currency_from_tables(raw_tables, default="EUR")
+    return "EUR"
 
 
 def _recover_header_row(columns: list[str]) -> list[str] | None:
@@ -155,7 +167,7 @@ def _recover_tail_date(desc: str, source_file: str, account: str) -> str | None:
 
 def clean_statement(raw_tables: list[dict], source_file: str, account: str) -> pd.DataFrame:
     """Normalize Wise 3/4/5-column statement tables into standard transactions."""
-    currency = _infer_currency(account, source_file)
+    currency = _infer_currency(account, source_file, raw_tables)
     records: list[dict] = []
     pending_txs: list[dict] = []
     last_map: dict[str, int] | None = None

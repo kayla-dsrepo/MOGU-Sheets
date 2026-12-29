@@ -65,6 +65,7 @@ def route_inbox_pdfs(
     raw_dir: Path,
     rules: list[dict],
     skip_existing: bool = True,
+    cache_dir: Path | None = None,
 ) -> list[dict]:
     """Scan inbox recursively, move matched PDFs into raw/<Account>/, and log results."""
     inbox_path = Path(inbox_dir)
@@ -104,7 +105,14 @@ def route_inbox_pdfs(
             "account": account,
             "file": dest_file,
         })
-
+        if overwrote and cache_dir is not None:
+            stale_cache = Path(cache_dir) / account / f"{pdf_path.stem}.json"
+            if stale_cache.exists():
+                stale_cache.unlink()
+                events.append({
+                    "status": "info",
+                    "message": f"[CACHE] Cleared stale cache {account}/{stale_cache.name}",
+                })
     return events
 
 

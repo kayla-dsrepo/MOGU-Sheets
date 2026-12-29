@@ -157,16 +157,26 @@ def _run_batch_subprocess(
     payload = [[acc, str(pdf_path)] for acc, pdf_path in batch_items]
     batch_file.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
 
-    cmd = [
-        sys.executable,
-        "-u",
-        "-m",
-        "core.extractor",
-        "--batch-file",
-        str(batch_file),
-        "--cache-dir",
-        str(cache_dir),
-    ]
+    if getattr(sys, "frozen", False):
+        cmd = [
+            sys.executable,
+            "--extract-worker",
+            "--batch-file",
+            str(batch_file),
+            "--cache-dir",
+            str(cache_dir),
+        ]
+    else:
+        cmd = [
+            sys.executable,
+            "-u",
+            "-m",
+            "core.extractor",
+            "--batch-file",
+            str(batch_file),
+            "--cache-dir",
+            str(cache_dir),
+        ]
     if enable_ocr:
         cmd.append("--ocr")
     if force_reparse:
@@ -189,6 +199,7 @@ def _run_batch_subprocess(
             errors="replace",
             env=env,
             bufsize=1,
+            creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
         )
         cancel_state["proc"] = proc
         assert proc.stdout is not None
@@ -318,7 +329,7 @@ def build_rules_page(
     ledger_df = pd.DataFrame(DEMO_FIXED_TRANSACTIONS)
     column_order = _ordered_columns(list(ledger_df.columns))
     dragged_col: dict[str, str | None] = {"name": None}
-
+    sort_state: dict[str, object] = {"by": "date", "descending": True}
 
     with ui.element("div").classes("w-full grid grid-cols-1 lg:grid-cols-12 gap-5 items-start"):
         # --- LEFT COLUMN: Wash & Run Controls + Category Rules + Live Tester ---
@@ -330,7 +341,7 @@ def build_rules_page(
             ).classes("w-full bg-purple-50/90 border border-purple-200/80 rounded-2xl shadow-xs"):
                 ui.markdown(
                     "1. Click **Start Tidying** to extract, clean, and tag sorted PDFs  — expect roughly **10–40 seconds per PDF** on the first run depending on file size and layout (already-cached PDFs skip in seconds).\n"
-                    "2. **Good-Fit (but not always 100%) Statements: **Amex**, **Capital One**, **Chase**, **Revolut**, **Wise**, and **支付宝/Alipay**; works best on general tables that have clear `Date`, `Description`, and `Amount` columns.\n"
+                    "2. **Good-Fit** (but not always 100%) Statements: **Amex**, **Capital One**, **Chase**, **Revolut**, **Wise**, and **支付宝/Alipay**; works best on general tables that have clear `Date`, `Description`, and `Amount` columns.\n"
                     "3. **Quick Check:** Always glance at **Do the Numbers Add Up?** on the right after tidying to spot any missing or extra rows."
                 ).classes("text-xs text-purple-950 leading-relaxed")
 
@@ -698,9 +709,14 @@ def build_rules_page(
                             ],
                             rows=[],
                             row_key="_row_id",
-                            pagination={"rowsPerPage": 10},
+                            pagination={
+                                "sortBy": "date",
+                                "descending": True,
+                                "page": 1,
+                                "rowsPerPage": PREVIEW_ROW_LIMIT,
+                            },
                         )
-                        .props("dense flat")
+                        .props("dense flat binary-state-sort")
                         .classes("w-full [&_.q-table__middle]:overflow-visible")
                     )
 
@@ -808,6 +824,19 @@ def build_rules_page(
         render_column_chips()
         refresh_ledger_table()
 
+    def _sort_dataframe(df: pd.DataFrame) -> pd.DataFrame:
+        sort_col = sort_state.get("by")
+        if df.empty or not sort_col or sort_col not in df.columns:
+            return df
+        asc = not bool(sort_state.get("descending", True))
+        if sort_col == "amount":
+            sort_keys = pd.to_numeric(df["amount"], errors="coerce")
+            order = sort_keys.sort_values(ascending=asc, kind="mergesort", na_position="last").index
+            return df.loc[order].reset_index(drop=True)
+        sort_keys = df[sort_col].astype(str).str.strip().str.lower().replace("", pd.NA)
+        order = sort_keys.sort_values(ascending=asc, kind="mergesort", na_position="last").index
+        return df.loc[order].reset_index(drop=True)
+
     def refresh_ledger_table(target_mode: str | None = None) -> None:
         nonlocal ledger_df, preview_mode, column_order
         if target_mode is not None:
@@ -850,7 +879,9 @@ def build_rules_page(
             )
             filtered = ledger_df[mask]
 
+        filtered = _sort_dataframe(filtered)
         preview_slice = filtered.head(PREVIEW_ROW_LIMIT)
+    
         display_rows = []
         for idx, rec in enumerate(preview_slice.to_dict(orient="records")):
             rec["_row_id"] = idx
@@ -861,6 +892,14 @@ def build_rules_page(
             for col in column_order
         ]
         table.rows = display_rows
+
+        table.pagination = {
+            "sortBy": sort_state.get("by"),
+            "descending": bool(sort_state.get("descending", True)),
+            "page": 1,
+            "rowsPerPage": PREVIEW_ROW_LIMIT,
+        }
+
         table.update()
 
         stale_hint = (
@@ -888,9 +927,10 @@ def build_rules_page(
         if live_df is None or live_df.empty:
             _soft_notify("No cleaned CSV yet. Run Start Tidying first.", "warning")
             return
-
-        export_cols = [c for c in column_order if c in live_df.columns]
-        df_export = live_df[export_cols] if export_cols else live_df
+        
+        sorted_df = _sort_dataframe(live_df)
+        export_cols = [c for c in column_order if c in sorted_df.columns]
+        df_export = sorted_df[export_cols] if export_cols else sorted_df
 
         if getattr(app.native, "main_window", None) is not None:
             downloads_dir = get_downloads_dir()
@@ -1089,6 +1129,22 @@ def build_rules_page(
     run_rules_btn.on_click(run_tagging_only)
     mode_toggle.on_value_change(on_mode_switch)
     search_input.on_value_change(lambda _: refresh_ledger_table())
+
+    def on_table_pagination(e) -> None:
+        args = e.args if isinstance(e.args, dict) else {}
+        new_by = args.get("sortBy")
+        new_desc = bool(args.get("descending", False))
+        if not new_by:
+            return
+        if new_by == sort_state["by"] and new_desc == sort_state["descending"]:
+            return
+        sort_state["by"] = new_by
+        sort_state["descending"] = new_desc
+        refresh_ledger_table()
+
+    table.on("update:pagination", on_table_pagination)
+
+
     refresh_ledger_table(target_mode="Demo Sample")
 
     def sync_all_views() -> None:

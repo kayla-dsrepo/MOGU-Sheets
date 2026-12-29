@@ -5,11 +5,37 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
+import shutil
+import sys
 import zipfile
 
-BASE_DIR = Path(__file__).resolve().parent.parent
-CONFIG_DIR = BASE_DIR / "config"
-DATA_DIR = BASE_DIR / "data"
+IS_FROZEN = getattr(sys, "frozen", False)
+BASE_DIR = (
+    Path(getattr(sys, "_MEIPASS", Path(sys.executable).resolve().parent))
+    if IS_FROZEN
+    else Path(__file__).resolve().parent.parent
+)
+
+
+def _resolve_user_data_dir() -> Path:
+    """Use project root in source mode, or an OS-standard writable directory when packaged."""
+    if not IS_FROZEN:
+        return BASE_DIR
+    if os.name == "nt":
+        return Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local")) / "MOGU Sheets"
+    if sys.platform == "darwin":
+        return Path.home() / "Library" / "Application Support" / "MOGU Sheets"
+    return Path.home() / ".local" / "share" / "MOGU Sheets"
+
+
+USER_DATA_DIR = _resolve_user_data_dir()
+_LOCAL_CONFIG_DIR = BASE_DIR / "config" / "local"
+CONFIG_DIR = (
+    _LOCAL_CONFIG_DIR
+    if (not IS_FROZEN and "PYTEST_CURRENT_TEST" not in os.environ and _LOCAL_CONFIG_DIR.is_dir())
+    else (USER_DATA_DIR / "config")
+)
+DATA_DIR = USER_DATA_DIR / "data"
 PLUGINS_DIR = BASE_DIR / "plugins"
 
 INBOX_DIR = DATA_DIR / "inbox"
@@ -52,25 +78,31 @@ DEFAULT_ROUTING_RULES: list[dict] = [
 
 
 def ensure_project_dirs() -> None:
-    """Create expected data, config, and plugin directories if missing."""
-    for folder in (
-        CONFIG_DIR,
-        INBOX_DIR,
-        RAW_DIR,
-        CACHE_DIR,
-        OUTPUT_DIR,
-        CLEANERS_DIR,
-        MASKERS_DIR,
-    ):
+    """Create expected writable data/config directories and copy default templates if packaged."""
+    folders = [CONFIG_DIR, INBOX_DIR, RAW_DIR, CACHE_DIR, OUTPUT_DIR]
+    if not IS_FROZEN:
+        folders.extend([CLEANERS_DIR, MASKERS_DIR])
+    for folder in folders:
         folder.mkdir(parents=True, exist_ok=True)
 
+    if IS_FROZEN:
+        bundled_cfg = BASE_DIR / "config"
+        for fname in ("routing_rules.json", "category_rules.json", "masking_config.json"):
+            src = bundled_cfg / fname
+            dst = CONFIG_DIR / fname
+            if src.is_file() and not dst.exists():
+                shutil.copy2(src, dst)
 
-def short_path(path: Path, base: Path = BASE_DIR) -> str:
-    """Return a path relative to project root when possible for compact logs."""
-    try:
-        return str(Path(path).resolve().relative_to(base.resolve()))
-    except ValueError:
-        return Path(path).name
+
+def short_path(path: Path, base: Path = USER_DATA_DIR) -> str:
+    """Return a path relative to user data or project root when possible for compact logs."""
+    resolved = Path(path).resolve()
+    for root in (base, BASE_DIR):
+        try:
+            return str(resolved.relative_to(root.resolve()))
+        except ValueError:
+            continue
+    return Path(path).name
 
 
 def load_routing_rules(rules_path: Path = ROUTING_RULES_FILE) -> list[dict]:

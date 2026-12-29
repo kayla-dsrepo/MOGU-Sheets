@@ -5,6 +5,9 @@ from __future__ import annotations
 import asyncio
 import ctypes
 from ctypes import wintypes
+import mimetypes
+import multiprocessing
+import sys
 import os
 from pathlib import Path
 
@@ -255,6 +258,15 @@ def main_page() -> None:
         .mogu-dark-log::-webkit-scrollbar-corner {
             background: #470366 !important;
         }
+        /* Soft highlight pulse for newly sorted workspace folders */
+        @keyframes moguSoftGlow {
+            0% { box-shadow: 0 0 0 0 rgba(186, 104, 200, 0.55); background-color: #efe7ff; }
+            60% { box-shadow: 0 0 0 10px rgba(186, 104, 200, 0); background-color: #f7f2ff; }
+            100% { box-shadow: 0 0 0 0 rgba(186, 104, 200, 0); }
+        }
+        .mogu-soft-flash {
+            animation: moguSoftGlow 1.5s ease-out 2;
+        }
         </style>
         """
     )
@@ -337,6 +349,17 @@ def main_page() -> None:
 
 
 if __name__ == "__main__":
+    multiprocessing.freeze_support()
+    if "--extract-worker" in sys.argv:
+        from core.extractor import run_cli
+
+        worker_args = [arg for arg in sys.argv[1:] if arg != "--extract-worker"]
+        run_cli(worker_args)
+        raise SystemExit(0)
+
+    mimetypes.add_type("application/javascript", ".js")
+    mimetypes.add_type("text/css", ".css")
+
     use_native = True
     _, favicon_path = _resolve_icon_paths()
     app.on_startup(_apply_windows_taskbar_icon)

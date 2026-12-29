@@ -67,12 +67,13 @@ def build_organize_page(
             with ui.expansion("How Folder Sorting Works", value=True, icon="help_outline").classes(
                 "w-full bg-purple-50/90 border border-purple-200/80 rounded-2xl shadow-xs"
             ):
+    
                 ui.markdown(
-                    "1. Drop one or more PDF statements into **Drop PDF Statements** below.\n"
-                    "2. Click **Sort Inbox PDFs** — MOGU peeks at the filename and **page 1** locally to match rules.\n"
-                    "3. Matched PDFs move to `data/raw/<Institution>_<Currency>_<AccountType>/`.\n"
-                    "4. Unmatched files land in `data/raw/Other/`. Add a matching rule below and click **Re-sort files in 'Other'**."
-                ).classes("text-xs text-purple-950")
+                    "1. Drop one or more PDF statements into **Drop PDF Statements** below (or click **+**).\n"
+                    "2. MOGU immediately peeks at each file's name and **page 1** locally and auto-sorts it — watch **Workspace Folders** on the right light up!\n"
+                    "3. Matched PDFs move to `<Institution>_<Currency>_<AccountType>/`; unmatched files land in `Other/` (add a rule below and click **Re-sort files in 'Other'** anytime).\n"
+                    "4. When ready, click **Next: Make MOGU Sheet**."
+                ).classes("text-xs text-purple-950")    
 
             with ui.card().classes("w-full rounded-2xl bg-white/90 border border-purple-100 shadow-sm"):
                 ui.label("Drop PDF Statements").classes("text-base font-semibold text-purple-950")
@@ -106,37 +107,129 @@ def build_organize_page(
                             raise RuntimeError("Unsupported multi-upload payload.")
 
                         saved_msgs: list[str] = []
-                        overwritten_names: list[str] = []
-                        sorted_dup_names: list[str] = []
+                        uploader.reset()
+
+                        fresh_items: list[tuple[str, bytes]] = []
+                        dup_items: list[tuple[str, bytes, list[str]]] = []
                         for raw_name, raw_bytes in uploaded_items:
-                            existing_accounts = find_existing_accounts_for_pdf(RAW_DIR, raw_name)
-                            saved_path, was_overwritten = save_uploaded_pdf_safe(INBOX_DIR, raw_name, raw_bytes)
-                            if was_overwritten:
-                                saved_msgs.append(f"{saved_path.name} (already imported, overwrote in inbox)")
-                                overwritten_names.append(saved_path.name)
-                            elif existing_accounts:
-                                acc_list = "/".join(existing_accounts)
-                                saved_msgs.append(
-                                    f"{saved_path.name} (already in {acc_list}, will overwrite on sort)"
-                                )
-                                sorted_dup_names.append(saved_path.name)
+                            safe_name = Path(raw_name).name or "statement.pdf"
+                            locs: list[str] = []
+                            if (INBOX_DIR / safe_name).is_file():
+                                locs.append("inbox")
+                            locs.extend(find_existing_accounts_for_pdf(RAW_DIR, safe_name))
+                            if locs:
+                                dup_items.append((raw_name, raw_bytes, locs))
                             else:
+                                fresh_items.append((raw_name, raw_bytes))
+
+                        async def _process_upload_batch(
+                            items_to_save: list[tuple[str, bytes]],
+                            force_overwrite: bool,
+                            skipped_names: list[str] | None = None,
+                        ) -> None:
+                            if skipped_names:
+                                log.push(
+                                    f"[SKIP] Kept existing file(s): {', '.join(skipped_names)}"
+                                )
+
+                            if not items_to_save:
+                                refresh_workspace()
+                                _soft_notify("Kept existing file(s) without overwriting.", "info")
+                                return
+
+                            for r_name, r_bytes in items_to_save:
+                                saved_path, _ = save_uploaded_pdf_safe(INBOX_DIR, r_name, r_bytes)
                                 saved_msgs.append(saved_path.name)
 
-                        log.push(f"[UPLOAD] Added {len(saved_msgs)} file(s): {', '.join(saved_msgs)}")
-                        refresh_workspace()
-                        if overwritten_names:
-                            _soft_notify(
-                                f"Uploaded {len(saved_msgs)} PDF(s) — already imported before, so existing file(s) were overwritten: {', '.join(overwritten_names)}",
-                                "info",
+                            log.push(f"[UPLOAD] Added {len(saved_msgs)} file(s): {', '.join(saved_msgs)}")
+
+                            latest_rules = load_routing_rules()
+                            events_out = await asyncio.to_thread(
+                                route_inbox_pdfs,
+                                inbox_dir=INBOX_DIR,
+                                raw_dir=RAW_DIR,
+                                rules=latest_rules,
+                                skip_existing=not force_overwrite,
+                                cache_dir=CACHE_DIR,
                             )
-                        elif sorted_dup_names:
-                            _soft_notify(
-                                f"Uploaded {len(saved_msgs)} PDF(s) — already imported before (will overwrite existing sorted file on Sort): {', '.join(sorted_dup_names)}",
-                                "info",
+
+                            touched_accounts: set[str] = set()
+                            other_hits = 0
+                            for evt in events_out:
+                                acc = evt.get("account")
+                                if acc:
+                                    touched_accounts.add(acc)
+                                if evt.get("status") == "other":
+                                    other_hits += 1
+                                    log.push(
+                                        f"[MYSTERY FILE] Spotted mystery file -> {evt.get('message')} "
+                                        "(add keywords & click Re-sort, or go straight to Make MOGU Sheet)"
+                                    )
+                                else:
+                                    log.push(evt.get("message", str(evt)))
+
+                            refresh_workspace(
+                                expanded_accounts=touched_accounts,
+                                flash_accounts=touched_accounts,
                             )
+                            workspace_card.classes(remove="mogu-soft-flash")
+                            workspace_card.classes(add="mogu-soft-flash")
+                            ui.timer(
+                                3.2,
+                                lambda: workspace_card.classes(remove="mogu-soft-flash"),
+                                once=True,
+                            )
+
+                            if other_hits > 0:
+                                _soft_notify(
+                                    f"Sorted {len(saved_msgs)} PDF(s) — {other_hits} landed in Other/ on the right!",
+                                    "info",
+                                )
+                            else:
+                                _soft_notify(
+                                    f"Uploaded & auto-sorted {len(saved_msgs)} PDF(s) — see Workspace Folders on the right!",
+                                    "positive",
+                                )
+
+                        if not dup_items:
+                            await _process_upload_batch(fresh_items, force_overwrite=True)
                         else:
-                            _soft_notify(f"Uploaded {len(saved_msgs)} PDF(s)", "positive")
+                            dup_lines = [
+                                f"• {Path(n).name} (exists in {', '.join(locs)})"
+                                for n, _, locs in dup_items
+                            ]
+                            dup_names = [Path(n).name for n, _, _ in dup_items]
+
+                            with ui.dialog().props("persistent") as dlg, ui.card().classes("w-[28rem] max-w-full rounded-2xl"):
+                                ui.label("Duplicate Filename Detected").classes("text-lg font-bold text-purple-950")
+                                ui.label(
+                                    "A file with the same name already exists. Do you want to overwrite it?"
+                                ).classes("text-xs text-purple-900/80")
+                                ui.markdown("\n".join(dup_lines)).classes("text-xs text-purple-950 bg-purple-50/70 p-2 rounded-lg w-full")
+
+                                async def on_keep_existing() -> None:
+                                    dlg.close()
+                                    await _process_upload_batch(
+                                        fresh_items,
+                                        force_overwrite=False,
+                                        skipped_names=dup_names,
+                                    )
+
+                                async def on_overwrite() -> None:
+                                    dlg.close()
+                                    await _process_upload_batch(
+                                        uploaded_items,
+                                        force_overwrite=True,
+                                    )
+
+                                with ui.row().classes("w-full justify-end gap-2 mt-3"):
+                                    ui.button("No, Keep Existing", on_click=on_keep_existing).props("flat")
+                                    ui.button(
+                                        "Yes, Overwrite",
+                                        color="primary",
+                                        on_click=on_overwrite,
+                                    ).props("text-color=white")
+                            dlg.open()
 
                     except Exception as err:
                         log.push(f"[ERROR] Upload failed: {err}")
@@ -160,15 +253,10 @@ def build_organize_page(
                 skip_existing_cb = ui.checkbox("Skip files already sorted", value=False).props("color=primary")
 
                 with ui.row().classes("gap-2 mt-2 flex-wrap"):
-                    sort_btn = (
-                        ui.button("Sort Inbox PDFs", icon="drive_file_move", color="primary")
+                    resort_btn = (
+                        ui.button("Re-sort files in 'Other'", icon="autorenew", color="primary")
                         .props("text-color=white")
                         .classes("rounded-lg")
-                    )
-                    resort_btn = (
-                    ui.button("Re-sort files in 'Other'", icon="autorenew", color="warning")
-                    .props("outline")
-                    .classes("rounded-lg")
                     )
                     if on_navigate_sheet is not None:
                         ui.button(
@@ -195,7 +283,7 @@ def build_organize_page(
                 routing_table = ui.table(
                     columns=[
                         {"name": "institution", "label": "Institution", "field": "institution", "align": "left"},
-                        {"name": "currency", "label": "Curr", "field": "currency", "align": "left"},
+                        {"name": "currency", "label": "Currency", "field": "currency", "align": "left"},
                         {"name": "type", "label": "Type", "field": "type", "align": "left"},
                         {"name": "keywords", "label": "Keywords", "field": "keywords", "align": "left"},
                         {"name": "actions", "label": "", "field": "actions", "align": "right"},
@@ -293,7 +381,9 @@ def build_organize_page(
 
         # --- RIGHT COLUMN: Scrollable Log & Collapsible Inbox/Raw Explorer ---
         with ui.column().classes("lg:col-span-7 w-full min-w-0 gap-4"):
-            with ui.card().classes("w-full rounded-2xl bg-white/90 border border-purple-100 shadow-sm"):
+            with ui.card().classes(
+                "w-full rounded-2xl bg-white/90 border border-purple-100 shadow-sm"
+            ) as workspace_card:
                 ui.label("Sorting Log & Mystery File Alerts").classes(
                     "text-base font-semibold text-purple-950"
                 )
@@ -429,7 +519,12 @@ def build_organize_page(
     clear_all_btn.on_click(_confirm_clear_all)
     download_zip_btn.on_click(_download_sorted_folders)
 
-    def refresh_workspace() -> None:
+    def refresh_workspace(
+        expanded_accounts: set[str] | None = None,
+        flash_accounts: set[str] | None = None,
+    ) -> None:
+        exp_set = expanded_accounts or set()
+        flash_set = flash_accounts or set()
         INBOX_DIR.mkdir(parents=True, exist_ok=True)
         RAW_DIR.mkdir(parents=True, exist_ok=True)
         selected_paths.clear()
@@ -473,11 +568,15 @@ def build_organize_page(
                 for acc_dir in account_dirs:
                     pdfs = sorted(p for p in acc_dir.iterdir() if p.is_file() and p.suffix.lower() == ".pdf")
                     is_other = acc_dir.name == "Other" and len(pdfs) > 0
+                    is_flashed = acc_dir.name in flash_set
+                    is_expanded = is_other or (acc_dir.name in exp_set)
                     exp_classes = (
                         "mogu-other-highlight flex-1 min-w-0 rounded-xl border-2 border-orange-400 bg-orange-50/80"
                         if is_other
                         else "flex-1 min-w-0 rounded-xl border border-purple-100 bg-purple-50/40"
                     )
+                    if is_flashed:
+                        exp_classes += " mogu-soft-flash"
                     title = f"{acc_dir.name} ({len(pdfs)} PDF)" + (" — Needs Rule!" if is_other else "")
                     acc_str = str(acc_dir)
                     with ui.row().classes("w-full items-start gap-2 no-wrap"):
@@ -487,7 +586,7 @@ def build_organize_page(
                         ).props("dense color=primary").classes("mt-2").tooltip(
                             f"Select entire {acc_dir.name}/ folder"
                         )
-                        with ui.expansion(title, value=is_other, icon="warning" if is_other else "folder").classes(
+                        with ui.expansion(title, value=is_expanded, icon="warning" if is_other else "folder").classes(
                             exp_classes
                         ):
                             if not pdfs:
@@ -500,31 +599,6 @@ def build_organize_page(
                                         on_change=lambda e, s=p_str: _toggle_file(s, bool(e.value)),
                                     ).props("dense color=primary").classes("text-xs font-mono text-purple-950")
 
-    async def handle_sort_inbox() -> None:
-        sort_btn.disable()
-        try:
-            latest_rules = load_routing_rules()
-            log.push(f"[SORT] Loaded {len(latest_rules)} rule(s) from {short_path(ROUTING_RULES_FILE)}")
-            events_out = await asyncio.to_thread(
-                route_inbox_pdfs,
-                inbox_dir=INBOX_DIR,
-                raw_dir=RAW_DIR,
-                rules=latest_rules,
-                skip_existing=bool(skip_existing_cb.value),
-            )
-            for evt in events_out:
-                if evt.get("status") == "other":
-                    log.push(
-                        f"[MYSTERY FILE] Spotted mystery file -> {evt.get('message')} "
-                        "(add keywords & click Re-sort)"
-                    )
-                else:
-                    log.push(evt.get("message", str(evt)))
-            uploader.reset()
-            refresh_workspace()
-            _soft_notify("Inbox sorting finished.", "positive")
-        finally:
-            sort_btn.enable()
 
     async def handle_resort_other() -> None:
         resort_btn.disable()
@@ -545,7 +619,6 @@ def build_organize_page(
         finally:
             resort_btn.enable()
 
-    sort_btn.on_click(handle_sort_inbox)
     resort_btn.on_click(handle_resort_other)
     refresh_workspace()
 

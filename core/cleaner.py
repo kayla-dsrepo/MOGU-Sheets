@@ -767,6 +767,88 @@ def load_cleaner_plugins(plugins_dir: Path | None = None) -> tuple[dict[str, Cle
 
     return exact_map, prefix_rules
 
+def _read_page1_text(pdf_path: Path | None) -> str:
+    """Safely extract page-1 text from a PDF for content-based cleaner matching."""
+    if pdf_path is None or not Path(pdf_path).exists():
+        return ""
+    try:
+        import pypdf
+
+        reader = pypdf.PdfReader(str(pdf_path))
+        if not reader.pages:
+            return ""
+        return re.sub(r"\s+", " ", reader.pages[0].extract_text() or "")
+    except Exception:
+        return ""
+
+
+def _detect_builtin_prefix(raw_tables: list[dict], source_file: str, page1_text: str) -> str | None:
+    """Identify known institution plugin prefixes from table structure and page-1 header markers."""
+    fname = source_file.lower()
+    p1_head = page1_text[:1800].lower()
+    p1_full = page1_text.lower()
+    tbl_text = " ".join(
+        str(cell)
+        for tbl in raw_tables[:4]
+        for cell in list(tbl.get("columns", [])) + [c for r in tbl.get("data", [])[:6] for c in r]
+    ).lower()
+
+    if (
+        ("收/支" in tbl_text and ("交易对方" in tbl_text or "商品说明" in tbl_text))
+        or ("支付宝" in p1_head and ("交易流水" in p1_head or "alipay" in p1_full))
+        or "alipay" in fname
+    ):
+        return "alipay_"
+
+    if (
+        ("incoming" in tbl_text and "outgoing" in tbl_text and "description" in tbl_text)
+        or "wise.com" in p1_full
+        or "transferwise" in p1_full
+        or "wise" in re.split(r"[\W_]+", fname)
+    ):
+        return "wise_"
+
+    if (
+        "fidelity.com" in p1_head
+        or "fidelity brokerage" in p1_head
+        or "fidelity investments" in p1_head
+        or ("core fund" in tbl_text and "settlement" in tbl_text)
+        or "fidelity" in fname
+    ):
+        return "fidelity_"
+
+    if (
+        "americanexpress.com" in p1_full
+        or "american express national bank" in p1_head
+        or "american express bank" in p1_head
+        or "american express centurion" in p1_head
+        or ("american express" in p1_head and any(k in p1_head for k in ("statement", "account summary", "high yield savings", "member since")))
+        or ("interest credited this period" in tbl_text and "american express" in p1_full)
+        or "amex" in fname
+    ):
+        return "amex_"
+
+    if (
+        "capitalone.com" in p1_full
+        or "capital one bank" in p1_head
+        or "capital one, n.a." in p1_head
+        or "capital one 360" in p1_head
+        or ("capital one" in p1_head and any(k in p1_head for k in ("statement", "savor", "quicksilver", "venture", "360 performance")))
+        or "capital one" in fname
+        or "capitalone" in fname
+    ):
+        return "capital one_"
+
+    if (
+        "chase.com" in p1_full
+        or "jpmorgan chase" in p1_head
+        or "jpmorganchase" in p1_full
+        or any(k in p1_head for k in ("chase sapphire", "chase freedom", "chase total checking", "chase checking"))
+        or "chase" in re.split(r"[\W_]+", fname)
+    ):
+        return "chase_"
+
+    return None
 
 _OPEN_BAL_HINTS = (
     "opening balance",
@@ -870,26 +952,38 @@ def clean_account_cache(
     raw_dir: Path | None = None,
     log_fn: LogCallback | None = None,
     reconcile_out: list[dict] | None = None,
+    prefix_rules: list[tuple[str, CleanerFn]] | None = None,
 ) -> pd.DataFrame:
     """Clean cached JSON files for a single account into a standardized DataFrame."""
     acc_cache_dir = Path(cache_dir) / account_name
     if not acc_cache_dir.exists():
         return pd.DataFrame(columns=STANDARD_COLUMNS)
 
-    active_cleaner = cleaner_fn or generic_fallback_cleaner
+    prefix_lookup = dict(prefix_rules or [])
     frames: list[pd.DataFrame] = []
 
     for jf in sorted(acc_cache_dir.glob("*.json")):
         source_pdf_name = f"{jf.stem}.pdf"
-        if raw_dir is not None:
-            expected_pdf = Path(raw_dir) / account_name / source_pdf_name
-            if not expected_pdf.exists():
-                _emit(f"  [SKIP] Orphaned cache {account_name}/{jf.name} (PDF missing in raw/)", log_fn)
-                continue
+        expected_pdf = (Path(raw_dir) / account_name / source_pdf_name) if raw_dir is not None else None
+        if expected_pdf is not None and not expected_pdf.exists():
+            _emit(f"  [SKIP] Orphaned cache {account_name}/{jf.name} (PDF missing in raw/)", log_fn)
+            continue
 
         with open(jf, "r", encoding="utf-8") as f:
             raw_tables = json.load(f)
 
+        file_cleaner = cleaner_fn
+        if file_cleaner is None and prefix_lookup:
+            page1_text = _read_page1_text(expected_pdf)
+            matched_pref = _detect_builtin_prefix(raw_tables, source_pdf_name, page1_text)
+            if matched_pref and matched_pref in prefix_lookup:
+                file_cleaner = prefix_lookup[matched_pref]
+                _emit(
+                    f"  [AUTO] Matched '{matched_pref.rstrip('_')}' cleaner for {account_name}/{source_pdf_name}",
+                    log_fn,
+                )
+
+        active_cleaner = file_cleaner or generic_fallback_cleaner
         df_clean = active_cleaner(raw_tables, source_pdf_name, account_name)
         norm_df = pd.DataFrame(columns=STANDARD_COLUMNS)
         if df_clean is not None and not df_clean.empty:
@@ -958,6 +1052,7 @@ def clean_all_accounts_with_report(
             cleaner_fn=cleaner_fn,
             raw_dir=raw_dir,
             log_fn=log_fn,
+            prefix_rules=prefix_rules,
             reconcile_out=recon_report,
         )
         account_frames[account_name] = df_acc

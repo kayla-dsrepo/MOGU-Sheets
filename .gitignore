@@ -5,9 +5,15 @@ __pycache__/
 venv/
 .ipynb_checkpoints/
 
+# Packaging & build artifacts
+.venv-build/
+build/
+dist/
+installer_output/
 
 # Personal overrides & local configs
 config/user_overrides.csv
+config/local/
 
 # Local statement data & cache
 data/inbox/*

@@ -252,14 +252,15 @@ def load_cached_tables(
     return target_file, raw_tables, dataframes
 
 
-if __name__ == "__main__":
+def run_cli(argv: list[str] | None = None) -> None:
+    """CLI entry point used by both module execution and frozen worker subprocesses."""
     parser = argparse.ArgumentParser(description="Extract statement PDFs into JSON cache.")
     parser.add_argument("--raw-dir")
     parser.add_argument("--batch-file")
     parser.add_argument("--cache-dir", required=True)
     parser.add_argument("--ocr", action="store_true")
     parser.add_argument("--force", action="store_true")
-    cli_args = parser.parse_args()
+    cli_args = parser.parse_args(argv)
 
     if cli_args.batch_file:
         batch_data = json.loads(Path(cli_args.batch_file).read_text(encoding="utf-8"))
@@ -279,3 +280,7 @@ if __name__ == "__main__":
         )
     else:
         raise SystemExit("Provide either --batch-file or --raw-dir.")
+
+
+if __name__ == "__main__":
+    run_cli()
