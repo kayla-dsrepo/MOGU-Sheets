@@ -95,15 +95,18 @@ Try out the full workflow right away with the sample PDF in `test/fixtures/`!
 1. Go to the [**Releases**](https://github.com/<your-username>/mogu-sheets/releases) page and download the latest `MOGU-Sheets-Setup-*.exe` installer *(you can also download the sample `JPMogu_Bank_2026_11.pdf` attached there to try the app right away)*.
 2. Run the installer and launch **MOGU Sheets** from your Start Menu or Desktop shortcut.
 
+**Note:** The Windows installer is updated periodically for larger milestones. If you want the very latest fixes and updates right away, use **Option B (`git clone`)** below.
+
 **Good to know on launch:**
 - **Give it a few seconds to open:** After double-clicking the app icon, it takes a few seconds to start up locally and **will not show a loading cursor right away** — please wait a moment instead of clicking repeatedly.
 - **Windows SmartScreen notice:** Because this is an independent non-commercial app without a paid code-signing certificate, Windows may show *"Windows protected your PC"* on first launch — click **More info → Run anyway**.
 - **Older Windows 10 PCs:** Requires Microsoft Edge WebView2 Runtime (already pre-installed on Windows 11 and most Windows 10 machines; available free from Microsoft if missing).
 - **First-run model download:** On your very first **Start Tidying** run, Docling downloads its open-source table-recognition models locally (internet required once; all subsequent runs work offline).
 
-### Option B: Run from Source (Windows / macOS / Linux)
+### Option B: Run from Source — Latest Version (Windows / macOS / Linux)
 
-- Requires Python **3.10+** (**Python 3.12** recommended). On the first **Start Tidying** run, Docling downloads its open-source table-recognition model weights locally before working offline.
+- **Always up to date:** Cloning the repository (`git clone` / `git pull`) always gives you the newest code, fixes, and bank layout updates right away.
+- **Requirements:** Python **3.10+** (**Python 3.12** recommended). On the first **Start Tidying** run, Docling downloads its open-source table-recognition model weights locally before working offline.
 
 ```bash
 # 1. Clone the repository

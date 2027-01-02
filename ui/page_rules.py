@@ -520,11 +520,53 @@ def build_rules_page(
                             "text-[11px] text-purple-900/65 -mt-1"
                         )
 
+                        def _commit_save(clean_pat: str, overwrite_target: dict | None = None) -> None:
+                            clean_cat = in_cat.value.strip()
+                            clean_sub = in_sub.value.strip() or "Uncategorized"
+                            if overwrite_target is not None:
+                                overwrite_target.update(
+                                    pattern=clean_pat,
+                                    mode=mode_toggle.value,
+                                    category=clean_cat,
+                                    subcategory=clean_sub,
+                                )
+                                if is_edit and existing is not overwrite_target:
+                                    category_rules[:] = [
+                                        r for r in category_rules if r is not existing
+                                    ]
+                            elif is_edit:
+                                existing.update(
+                                    pattern=clean_pat,
+                                    mode=mode_toggle.value,
+                                    category=clean_cat,
+                                    subcategory=clean_sub,
+                                )
+                            else:
+                                category_rules.append(
+                                    {
+                                        "id": _next_id(category_rules),
+                                        "pattern": clean_pat,
+                                        "mode": mode_toggle.value,
+                                        "category": clean_cat,
+                                        "subcategory": clean_sub,
+                                    }
+                                )
+                            save_category_rules(category_rules, CATEGORY_RULES_FILE)
+                            cat_table.rows = [dict(r) for r in category_rules]
+                            cat_table.update()
+                            dlg.close()
+                            _soft_notify(
+                                "Existing tag rule overwritten." if overwrite_target is not None else "Tag rule saved.",
+                                "positive",
+                            )
+
                         def save() -> None:
                             pat = in_pat.value.strip()
                             if mode_toggle.value == "Simple":
                                 pat = pat.replace("，", ",")
-                            if not pat or not in_cat.value.strip():
+                            clean_cat = in_cat.value.strip()
+                            clean_sub = in_sub.value.strip() or "Uncategorized"
+                            if not pat or not clean_cat:
                                 _soft_notify("Category and Keywords/Regex are required.", "warning")
                                 return
                             if mode_toggle.value == "Regex":
@@ -533,28 +575,50 @@ def build_rules_page(
                                 except re.error as err:
                                     _soft_notify(f"Invalid regex: {err}", "negative")
                                     return
-                            if is_edit:
-                                existing.update(
-                                    pattern=pat,
-                                    mode=mode_toggle.value,
-                                    category=in_cat.value.strip(),
-                                    subcategory=in_sub.value.strip() or "Uncategorized",
-                                )
-                            else:
-                                category_rules.append(
-                                    {
-                                        "id": _next_id(category_rules),
-                                        "pattern": pat,
-                                        "mode": mode_toggle.value,
-                                        "category": in_cat.value.strip(),
-                                        "subcategory": in_sub.value.strip() or "Uncategorized",
-                                    }
-                                )
-                            save_category_rules(category_rules, CATEGORY_RULES_FILE)
-                            cat_table.rows = [dict(r) for r in category_rules]
-                            cat_table.update()
-                            dlg.close()
-                            _soft_notify("Tag rule saved.", "positive")
+
+                            dup_target = next(
+                                (
+                                    r
+                                    for r in category_rules
+                                    if (not is_edit or r is not existing)
+                                    and str(r.get("category", "")).strip().lower() == clean_cat.lower()
+                                    and str(r.get("subcategory") or "Uncategorized").strip().lower() == clean_sub.lower()
+                                ),
+                                None,
+                            )
+                            if dup_target is not None:
+                                with ui.dialog().props("persistent") as dup_dlg, ui.card().classes("w-96 rounded-2xl"):
+                                    ui.label("Duplicate Category & Subcategory").classes(
+                                        "text-lg font-bold text-purple-950"
+                                    )
+                                    ui.label(
+                                        f"A rule for '{dup_target.get('category')} / {dup_target.get('subcategory')}' "
+                                        f"already exists ([{dup_target.get('mode')}] {dup_target.get('pattern')}). "
+                                        "Do you want to overwrite it?"
+                                    ).classes("text-xs text-purple-900/80")
+
+                                    def choose_overwrite() -> None:
+                                        dup_dlg.close()
+                                        _commit_save(pat, overwrite_target=dup_target)
+
+                                    def choose_keep_both() -> None:
+                                        dup_dlg.close()
+                                        _commit_save(pat, overwrite_target=None)
+
+                                    with ui.row().classes("w-full justify-end gap-2 mt-3"):
+                                        ui.button("Cancel", on_click=dup_dlg.close).props("flat")
+                                        ui.button("Keep Both", on_click=choose_keep_both).props(
+                                            "outline color=primary"
+                                        )
+                                        ui.button(
+                                            "Yes, Overwrite",
+                                            color="primary",
+                                            on_click=choose_overwrite,
+                                        ).props("text-color=white")
+                                dup_dlg.open()
+                                return
+
+                            _commit_save(pat, overwrite_target=None)
 
                         with ui.row().classes("w-full justify-end gap-2 mt-3"):
                             ui.button("Cancel", on_click=dlg.close).props("flat")
@@ -637,7 +701,9 @@ def build_rules_page(
                     ).props("dense flat").classes("w-full font-normal")
 
 
-            with ui.card().classes("w-full rounded-2xl bg-white/90 border border-purple-100 shadow-sm"):
+            with ui.card().classes(
+                "w-full rounded-2xl bg-white/90 border border-purple-100 shadow-sm"
+            ) as preview_card:
                 with ui.row().classes("w-full items-center justify-between flex-wrap gap-2"):
                     with ui.row().classes("items-center gap-2"):
                         preview_title = ui.label("Table Preview").classes(
@@ -1028,6 +1094,10 @@ def build_rules_page(
             log.push(f"[ALL DONE] {len(tagged_df)} washed & tagged rows ready!")
             refresh_ledger_table(target_mode="Current Ledger")
 
+            preview_card.classes(remove="mogu-soft-flash")
+            preview_card.classes(add="mogu-soft-flash")
+            ui.timer(3.2, lambda: preview_card.classes(remove="mogu-soft-flash"), once=True)
+
             if recon_report:
                 balanced_cnt = sum(1 for r in recon_report if r["status"] == "Balanced")
                 mismatch_cnt = sum(1 for r in recon_report if r["status"] == "Mismatch")
@@ -1107,6 +1177,9 @@ def build_rules_page(
                 "(no PDF re-extraction)."
             )
             refresh_ledger_table(target_mode="Current Ledger")
+            preview_card.classes(remove="mogu-soft-flash")
+            preview_card.classes(add="mogu-soft-flash")
+            ui.timer(3.2, lambda: preview_card.classes(remove="mogu-soft-flash"), once=True)
             _soft_notify(f"Re-tagged {len(tagged_df)} rows.", "positive")
         except Exception as err:
             log.push(f"[ERROR] Tagging failed: {err}")

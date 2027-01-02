@@ -332,25 +332,38 @@ def build_organize_page(
                             "text-[11px] text-purple-900/65 -mt-1"
                         )
 
-                        def save() -> None:
-                            clean_kw = in_kw.value.strip().replace("，", ",")
-                            if not in_inst.value.strip() or not clean_kw:
-                                _soft_notify("Institution and keywords are required.", "warning")
-                                return
-                            if is_edit:
+                        def _commit_save(
+                            clean_inst: str,
+                            clean_cur: str,
+                            clean_type: str,
+                            clean_kw: str,
+                            overwrite_target: dict | None = None,
+                        ) -> None:
+                            if overwrite_target is not None:
+                                overwrite_target.update(
+                                    institution=clean_inst,
+                                    currency=clean_cur,
+                                    type=clean_type,
+                                    keywords=clean_kw,
+                                )
+                                if is_edit and existing is not overwrite_target:
+                                    routing_rules[:] = [
+                                        r for r in routing_rules if r is not existing
+                                    ]
+                            elif is_edit:
                                 existing.update(
-                                    institution=in_inst.value.strip(),
-                                    currency=in_cur.value.strip() or "USD",
-                                    type=in_type.value.strip() or "Checking",
+                                    institution=clean_inst,
+                                    currency=clean_cur,
+                                    type=clean_type,
                                     keywords=clean_kw,
                                 )
                             else:
                                 routing_rules.append(
                                     {
                                         "id": _next_id(routing_rules),
-                                        "institution": in_inst.value.strip(),
-                                        "currency": in_cur.value.strip() or "USD",
-                                        "type": in_type.value.strip() or "Checking",
+                                        "institution": clean_inst,
+                                        "currency": clean_cur,
+                                        "type": clean_type,
                                         "keywords": clean_kw,
                                     }
                                 )
@@ -358,7 +371,78 @@ def build_organize_page(
                             routing_table.rows = [dict(r) for r in routing_rules]
                             routing_table.update()
                             dlg.close()
-                            _soft_notify("Folder rule saved.", "positive")
+                            _soft_notify(
+                                "Existing folder rule overwritten."
+                                if overwrite_target is not None
+                                else "Folder rule saved.",
+                                "positive",
+                            )
+
+                        def save() -> None:
+                            clean_inst = in_inst.value.strip()
+                            clean_cur = in_cur.value.strip() or "USD"
+                            clean_type = in_type.value.strip() or "Checking"
+                            clean_kw = in_kw.value.strip().replace("，", ",")
+                            if not clean_inst or not clean_kw:
+                                _soft_notify("Institution and keywords are required.", "warning")
+                                return
+
+                            dup_target = next(
+                                (
+                                    r
+                                    for r in routing_rules
+                                    if (not is_edit or r is not existing)
+                                    and str(r.get("institution", "")).strip().lower() == clean_inst.lower()
+                                    and str(r.get("currency") or "USD").strip().lower() == clean_cur.lower()
+                                    and str(r.get("type") or "Checking").strip().lower() == clean_type.lower()
+                                ),
+                                None,
+                            )
+                            if dup_target is not None:
+                                with ui.dialog().props("persistent") as dup_dlg, ui.card().classes("w-96 rounded-2xl"):
+                                    ui.label("Duplicate Folder Rule").classes(
+                                        "text-lg font-bold text-purple-950"
+                                    )
+                                    ui.label(
+                                        f"A rule for '{dup_target.get('institution')}_{dup_target.get('currency')}_{dup_target.get('type')}' "
+                                        f"already exists (keywords: {dup_target.get('keywords')}). "
+                                        "Do you want to overwrite it?"
+                                    ).classes("text-xs text-purple-900/80")
+
+                                    def choose_overwrite() -> None:
+                                        dup_dlg.close()
+                                        _commit_save(
+                                            clean_inst,
+                                            clean_cur,
+                                            clean_type,
+                                            clean_kw,
+                                            overwrite_target=dup_target,
+                                        )
+
+                                    def choose_keep_both() -> None:
+                                        dup_dlg.close()
+                                        _commit_save(
+                                            clean_inst,
+                                            clean_cur,
+                                            clean_type,
+                                            clean_kw,
+                                            overwrite_target=None,
+                                        )
+
+                                    with ui.row().classes("w-full justify-end gap-2 mt-3"):
+                                        ui.button("Cancel", on_click=dup_dlg.close).props("flat")
+                                        ui.button("Keep Both", on_click=choose_keep_both).props(
+                                            "outline color=primary"
+                                        )
+                                        ui.button(
+                                            "Yes, Overwrite",
+                                            color="primary",
+                                            on_click=choose_overwrite,
+                                        ).props("text-color=white")
+                                dup_dlg.open()
+                                return
+
+                            _commit_save(clean_inst, clean_cur, clean_type, clean_kw, overwrite_target=None)
 
                         with ui.row().classes("w-full justify-end gap-2 mt-3"):
                             ui.button("Cancel", on_click=dlg.close).props("flat")
